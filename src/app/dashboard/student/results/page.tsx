@@ -11,6 +11,19 @@ export default async function StudentResultsPage() {
   const student = await db.studentProfile.findUnique({
     where: { userId },
     include: {
+      enrollments: {
+        include: {
+          class: {
+            include: {
+              subject: true,
+              exams: {
+                where: { date: { gte: new Date() } },
+                orderBy: { date: 'asc' }
+              }
+            }
+          }
+        }
+      },
       marks: {
         include: { exam: { include: { class: { include: { subject: true } } } } },
         orderBy: { exam: { date: 'desc' } },
@@ -20,6 +33,8 @@ export default async function StudentResultsPage() {
 
   if (!student) redirect('/login');
 
+  const upcomingExams = student.enrollments.flatMap(e => e.class.exams);
+
   return (
     <div>
       <div className="page-header animate-fade-up">
@@ -27,11 +42,48 @@ export default async function StudentResultsPage() {
         <p>Review your examination results and grading history.</p>
       </div>
 
-      <div className="card animate-fade-up delay-1">
-        <div className="card-header">
-          <h3>Exam Transcript</h3>
-          <button className="btn btn-ghost btn-sm">Download Marksheet</button>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Examination Timetable */}
+        <div className="card animate-fade-up delay-1">
+          <div className="card-header">
+            <h3>📝 Exam Timetable</h3>
+          </div>
+          <div className="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Exam / Subject</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {upcomingExams.map((exam: any) => (
+                  <tr key={exam.id}>
+                    <td>
+                      <div><strong>{exam.name}</strong></div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--color-text-3)' }}>{exam.class.subject.name}</div>
+                    </td>
+                    <td>{new Date(exam.date).toLocaleDateString()}</td>
+                  </tr>
+                ))}
+                {upcomingExams.length === 0 && (
+                  <tr>
+                    <td colSpan={2} style={{ textAlign: 'center', color: 'var(--color-text-3)', padding: '2rem' }}>
+                      No upcoming exams.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
+
+        {/* Exam Transcript */}
+        <div className="lg:col-span-2 card animate-fade-up delay-2">
+          <div className="card-header">
+            <h3>📊 Exam Transcript</h3>
+            <button className="btn btn-ghost btn-sm">Download Marksheet</button>
+          </div>
         <div className="table-wrapper">
           <table>
             <thead>

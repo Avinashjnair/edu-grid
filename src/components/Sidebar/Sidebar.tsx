@@ -23,6 +23,7 @@ const navByRole: Record<string, NavItem[]> = {
     { href: '/dashboard/admin/users', label: 'Users', icon: '👥' },
     { href: '/dashboard/admin/subjects', label: 'Subjects', icon: '📚' },
     { href: '/dashboard/admin/classes', label: 'Classes', icon: '🏫' },
+    { href: '/dashboard/admin/exams', label: 'Exams', icon: '📝' },
   ],
   FACULTY: [
     { href: '/dashboard/faculty', label: 'Overview', icon: '⊞' },

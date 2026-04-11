@@ -33,50 +33,80 @@ export async function POST(req: NextRequest) {
           const email = row.email || row.Email;
           const name = row.name || row.Name;
           const deptCode = row.departmentCode || row.Dept || row.Department;
-          const idNum = row.id || row.RollNo || row.EmployeeID;
+          const idNum = row.id || row.RollNo || row.EmployeeID || row.studentEnrollmentNumber;
 
-          if (!email || !name || !deptCode || !idNum) {
+          if (!email || !name) {
             throw new Error(`Missing required fields for: ${email || 'unknown row'}`);
           }
 
-          // Find department
-          const department = await tx.department.findFirst({
-            where: { institutionId, code: deptCode.toUpperCase() }
-          });
-
-          if (!department) {
-            throw new Error(`Department code '${deptCode}' not found`);
+          // Handle department for Faculty/Student
+          let departmentId: string | undefined;
+          if (type !== 'PARENT') {
+            if (!deptCode || !idNum) throw new Error(`Missing Dept/ID for: ${email}`);
+            const department = await tx.department.findFirst({
+              where: { institutionId, code: deptCode.toUpperCase() }
+            });
+            if (!department) throw new Error(`Department code '${deptCode}' not found`);
+            departmentId = department.id;
           }
 
-          // Create User
-          const user = await tx.user.create({
-            data: {
-              email,
-              name,
-              password: hashedPassword,
-              role: type,
-              institutionId,
-            }
-          });
+          // Create or Find User
+          let user = await tx.user.findUnique({ where: { email } });
+          if (!user) {
+            user = await tx.user.create({
+              data: {
+                email,
+                name,
+                password: hashedPassword,
+                role: type as any,
+                institutionId,
+              }
+            });
+          }
 
           // Create specific profile
-          if (type === 'STUDENT') {
+          if (type === 'STUDENT' && departmentId) {
             await tx.studentProfile.create({
               data: {
                 userId: user.id,
-                enrollmentNumber: idNum,
-                departmentId: department.id,
+                enrollmentNumber: idNum!,
+                departmentId,
                 batch: row.batch || row.Batch || '2024-2028',
               }
             });
-          } else if (type === 'FACULTY') {
+          } else if (type === 'FACULTY' && departmentId) {
             await tx.facultyProfile.create({
               data: {
                 userId: user.id,
-                employeeId: idNum,
-                departmentId: department.id,
+                employeeId: idNum!,
+                departmentId,
               }
             });
+          } else if (type === 'PARENT') {
+            // Find or create parent profile
+            let parentProfile = await tx.parentProfile.findUnique({
+              where: { userId: user.id }
+            });
+            if (!parentProfile) {
+              parentProfile = await tx.parentProfile.create({
+                data: { userId: user.id }
+              });
+            }
+
+            // Link to student if enrollment number provided
+            if (idNum) {
+              const student = await tx.studentProfile.findUnique({
+                where: { enrollmentNumber: idNum }
+              });
+              if (student) {
+                await tx.studentProfile.update({
+                  where: { id: student.id },
+                  data: { parentId: parentProfile.id }
+                });
+              } else {
+                throw new Error(`Student with enrollment '${idNum}' not found for parent '${email}'`);
+              }
+            }
           }
 
           results.success++;

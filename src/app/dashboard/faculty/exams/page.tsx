@@ -34,7 +34,6 @@ export default async function FacultyExamsPage() {
           <div key={cls.id} className={`card animate-fade-up delay-${i + 1}`}>
             <div className="card-header">
               <h3>{cls.name} &middot; {cls.subject.name}</h3>
-              <button className="btn btn-primary btn-sm">Create New Exam</button>
             </div>
             
             <div className="table-wrapper">
@@ -55,7 +54,7 @@ export default async function FacultyExamsPage() {
                       <td>{new Date(exam.date).toLocaleDateString()}</td>
                       <td>{exam.maxMarks}</td>
                       <td>{exam.marks.length} Graded</td>
-                      <td><button className="btn btn-ghost btn-sm">Enter Marks</button></td>
+                      <td><a href={`/dashboard/faculty/exams/${exam.id}/marks`} className="btn btn-ghost btn-sm">Enter Marks</a></td>
                     </tr>
                   ))}
                   {cls.exams.length === 0 && (

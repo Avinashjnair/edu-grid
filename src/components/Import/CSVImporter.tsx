@@ -6,7 +6,7 @@ import Papa from 'papaparse';
 import { useRouter } from 'next/navigation';
 
 interface CSVImporterProps {
-  type: 'STUDENT' | 'FACULTY';
+  type: 'STUDENT' | 'FACULTY' | 'PARENT' | 'EXAM';
 }
 
 export default function CSVImporter({ type }: CSVImporterProps) {
@@ -28,7 +28,9 @@ export default function CSVImporter({ type }: CSVImporterProps) {
         try {
           setMessage(`Uploading ${results.data.length} records...`);
           
-          const response = await fetch('/api/import/users', {
+          const endpoint = type === 'EXAM' ? '/api/import/exams' : '/api/import/users';
+          
+          const response = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ type, data: results.data }),
@@ -56,10 +58,20 @@ export default function CSVImporter({ type }: CSVImporterProps) {
     });
   };
 
+  const getLabel = () => {
+    switch(type) {
+      case 'STUDENT': return 'Students';
+      case 'FACULTY': return 'Faculty';
+      case 'PARENT': return 'Parents';
+      case 'EXAM': return 'Exam Timetable';
+      default: return '';
+    }
+  };
+
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
       <label className="btn btn-ghost btn-sm" style={{ cursor: isImporting ? 'not-allowed' : 'pointer' }}>
-        {isImporting ? '⌛ Importing...' : `📤 Bulk Import ${type === 'STUDENT' ? 'Students' : 'Faculty'} (CSV)`}
+        {isImporting ? '⌛ Importing...' : `📤 Bulk Import ${getLabel()} (CSV)`}
         <input 
           type="file" 
           accept=".csv" 

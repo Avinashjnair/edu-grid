@@ -1,58 +1,44 @@
-# 🧪 Edu-Grid LMS Testing Guide (Cloud Edition)
+# 🧪 Edu-Grid LMS Testing Guide (Enhanced Edition)
 
 This guide provides a structured approach to verifying Edu-Grid LMS features on your staging environment (**Vercel + Neon**).
 
-## 🚀 Speed Check
-The cloud version is optimized for production. Navigation between modules should now be **sub-2 seconds**.
-*   **Verify**: Click "Users" then "Departments" then "Subjects". The page content should switch almost instantly.
-
-## 👥 Role-Based Test Credentials
-All accounts use the password: **`Admin@123`**
-
-| Role | Email | Key Features to Verify |
+## 🚀 Key Roles & Features
+| Role | Email | Unique Features to Verify |
 | :--- | :--- | :--- |
-| **Global Admin** | `superadmin@edugrid.app` | Institution creation, module toggling. |
-| **Inst. Admin** | `admin@demo.edugrid.app` | **CSV Import**, User management, Settings. |
-| **Faculty** | `teacher@demo.edugrid.app` | Attendance marking, Assignment creation. |
-| **Student** | `student@demo.edugrid.app` | Timetable view, Attendance records, Results. |
-| **Parent** | `parent@demo.edugrid.app` | Student selector, Progress tracking. |
+| **Global Admin** | `superadmin@edugrid.app` | Platform-level institution management. |
+| **Inst. Admin** | `admin@demo.edugrid.app` | **Bulk Uploads (Parent/Exam)**, Exam Scheduling. |
+| **Faculty** | `teacher@demo.edugrid.app` | **Bulk Marking**, Attendance records. |
+| **Student** | `student@demo.edugrid.app` | View Timetables, Online Attendance tracking. |
+| **Parent** | `parent@demo.edugrid.app` | **Multi-child progress tracking**. |
 
 ---
 
-## 🛠️ Data Management (Neon Cloud)
+## 📂 CSV Bulk Import Specifications
 
-### To view/edit production data:
-1.  Log in to your **[Neon.tech](https://neon.tech/)** dashboard.
-2.  Select your `edu-grid-stg` project.
-3.  Use the **"SQL Editor"** or the built-in **"Tables"** view to inspect your production data live.
+### 1. Parents (Admin > Users)
+*   **Header**: `email, name, studentEnrollmentNumber`
+*   **Note**: If a parent has multiple children, add multiple rows with the same `email` and `name` but different `studentEnrollmentNumber`.
 
-### To sync local changes to Cloud:
-If you modify your `schema.prisma` locally, run:
-```bash
-npx prisma db push
-```
-*(Ensure your `.env` is pointing to the Neon connection string)*
+### 2. Exams (Admin > Exams)
+*   **Header**: `className, name, date, maxMarks`
+*   **Example**: `CS101 - Section A, Midterm 1, 2026-05-15, 100`
+*   **Note**: `className` must match the class name exactly as it appears in the system.
 
 ---
 
-## 📂 CSV User Import Testing (Admin)
-1.  Log in as `admin@demo.edugrid.app`.
-2.  Go to **Users**.
-3.  Click **"Import Students (CSV)"**.
-4.  Upload a file with this header format: `email, name, departmentCode, rollNumber, batch`.
-5.  **Observe**: The UI should show a "Processing" state and then update the table instantly.
+## 🚦 Recommended Feature Testing Cycle
 
----
+### 1. The Parent & Multi-Child Flow
+1.  Log in as **Inst. Admin**.
+2.  Upload a Parent CSV linking the same parent email to two different students.
+3.  Log in as that **Parent**.
+4.  Verify you can see a student selector at the top and switch between your children's reports.
 
-## 🚦 Recommended E2E Test Flow
-
-1.  **Security Check**: Try accessing `[your-url]/dashboard/admin` directly in an Incognito tab. It should immediately redirect you to `/login` (Middleware protection).
-2.  **Attendance Loop**:
-    - Faculty: Mark attendance for "Alice Smith".
-    - Parent: Login and verification "Alice Smith's" attendance updated.
-3.  **Module Toggling**:
-    - Global Admin: Disable "Library" for Demo University.
-    - Inst. Admin: Verify "Library" is no longer visible.
+### 2. The Exam & Marking Lifecycle
+1.  **Admin**: Go to **Exams** and bulk upload an exam timetable for a specific class.
+2.  **Faculty**: Log in and go to **Exams & Marks**. Locate the class and click **"Enter Marks"**.
+3.  **Faculty**: Enter marks for all students in the class grid and click **"Save All Marks"**.
+4.  **Student**: Log in and go to **Results**. Verify the **Exam Timetable** shows the upcoming exams and the **Transcript** shows the recently graded ones.
 
 ---
 

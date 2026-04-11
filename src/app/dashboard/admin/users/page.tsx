@@ -31,6 +31,7 @@ export default async function AdminUsersPage() {
       <div style={{ display: 'flex', gap: 'var(--space-3)', marginBottom: 'var(--space-6)', flexWrap: 'wrap' }}>
         <CSVImporter type="STUDENT" />
         <CSVImporter type="FACULTY" />
+        <CSVImporter type="PARENT" />
       </div>
 
       <div className="card animate-fade-up delay-1">

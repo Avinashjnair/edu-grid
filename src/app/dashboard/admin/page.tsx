@@ -8,11 +8,12 @@ export default async function AdminDashboard() {
   // Middleware handles protection; we just need the institutionId
   const institutionId = (session?.user as any).institutionId as string;
 
-  const [studentCount, facultyCount, classCount, subjectCount] = await Promise.all([
+  const [studentCount, facultyCount, classCount, subjectCount, examCount] = await Promise.all([
     db.studentProfile.count({ where: { user: { institutionId } } }),
     db.facultyProfile.count({ where: { user: { institutionId } } }),
     db.classSection.count({ where: { institutionId } }),
     db.subject.count({ where: { institutionId } }),
+    db.exam.count({ where: { class: { institutionId } } }),
   ]);
 
   return (
@@ -27,7 +28,7 @@ export default async function AdminDashboard() {
           { icon: '🎓', value: studentCount, label: 'Students' },
           { icon: '👨‍🏫', value: facultyCount, label: 'Faculty Members' },
           { icon: '🏫', value: classCount,   label: 'Class Sections' },
-          { icon: '📚', value: subjectCount, label: 'Subjects' },
+          { icon: '📝', value: examCount,    label: 'Total Exams' },
         ].map((s, i) => (
           <div key={s.label} className={`stat-card animate-fade-up delay-${i + 1}`}>
             <div className="stat-icon">{s.icon}</div>
@@ -44,11 +45,11 @@ export default async function AdminDashboard() {
           </div>
           <p>Add students, faculty, and parents. Manage account access and roles.</p>
         </a>
-        <a href="/dashboard/admin/settings" className="card animate-fade-up delay-4" style={{ display: 'block', textDecoration: 'none', cursor: 'pointer' }}>
+        <a href="/dashboard/admin/exams" className="card animate-fade-up delay-4" style={{ display: 'block', textDecoration: 'none', cursor: 'pointer' }}>
           <div className="card-header">
-            <h3>⚙️ Feature Settings</h3>
+            <h3>📝 Exam Management</h3>
           </div>
-          <p>Enable or disable optional modules like Library, Transport, and Fees.</p>
+          <p>Schedule new exams, manage timetables, and bulk upload schedules.</p>
         </a>
       </div>
     </div>
