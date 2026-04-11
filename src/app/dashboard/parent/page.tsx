@@ -15,6 +15,7 @@ export default async function ParentDashboard() {
       children: {
         include: {
           user: { select: { name: true, email: true } },
+          department: { select: { name: true } },
           enrollments: { select: { id: true } },
         },
       },
@@ -45,7 +46,7 @@ export default async function ParentDashboard() {
                 <div>
                   <h4>{child.user.name}</h4>
                   <p style={{ fontSize: '0.82rem', marginTop: 2 }}>
-                    {child.department} &middot; Batch {child.batch} &middot;
+                    {child.department.name} &middot; Batch {child.batch} &middot;
                     <span className="badge badge-neutral" style={{ marginLeft: 6 }}>
                       {child.enrollmentNumber}
                     </span>
