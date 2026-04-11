@@ -4,7 +4,8 @@ import { authOptions }      from '@/lib/auth';
 import { db }               from '@/lib/db';
 import AttendanceClient     from '../../student/attendance/AttendanceClient';
 
-export default async function ParentAttendancePage({ searchParams }: { searchParams: { studentId?: string } }) {
+export default async function ParentAttendancePage(props: { searchParams: Promise<{ studentId?: string }> }) {
+  const searchParams = await props.searchParams;
   const session = await getServerSession(authOptions);
   if (!session || (session.user as any).role !== 'PARENT') redirect('/login');
 
