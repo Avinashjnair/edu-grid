@@ -9,25 +9,25 @@ export default async function FacultyAssignmentsPage() {
   if (!session || (session.user as any).role !== 'FACULTY') redirect('/login');
 
   const userId = (session.user as any).id;
-  const faculty = await db.facultyProfile.findUnique({
-    where: { userId },
-    include: {
-      classes: {
-        include: { subject: true },
+
+  // Parallelize fetching to eliminate waterfalls
+  const [faculty, assignments] = await Promise.all([
+    db.facultyProfile.findUnique({
+      where: { userId },
+      include: {
+        classes: { include: { subject: true } },
       },
-    },
-  });
+    }),
+    db.assignment.findMany({
+      where: { 
+        class: { faculty: { userId } }
+      },
+      include: { class: true },
+      orderBy: { dueDate: 'asc' },
+    })
+  ]);
 
   if (!faculty) redirect('/login');
-
-  // Fetch existing assignments for faculty's classes
-  const assignments = await db.assignment.findMany({
-    where: { 
-      classId: { in: faculty.classes.map(c => c.id) } 
-    },
-    include: { class: true },
-    orderBy: { dueDate: 'asc' },
-  });
 
   return (
     <div>

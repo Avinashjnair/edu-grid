@@ -5,9 +5,8 @@ import { db }               from '@/lib/db';
 
 export default async function AdminDashboard() {
   const session = await getServerSession(authOptions);
-  if (!session || !['ADMIN', 'GLOBAL_ADMIN'].includes((session.user as any).role)) redirect('/login');
-
-  const institutionId = (session.user as any).institutionId as string;
+  // Middleware handles protection; we just need the institutionId
+  const institutionId = (session?.user as any).institutionId as string;
 
   const [studentCount, facultyCount, classCount, subjectCount] = await Promise.all([
     db.studentProfile.count({ where: { user: { institutionId } } }),

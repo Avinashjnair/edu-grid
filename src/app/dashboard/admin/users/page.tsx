@@ -17,9 +17,8 @@ async function getUsers(institutionId: string) {
 
 export default async function AdminUsersPage() {
   const session = await getServerSession(authOptions);
-  if (!session || (session.user as any).role !== 'ADMIN') redirect('/login');
-
-  const institutionId = (session.user as any).institutionId;
+  // Middleware handles protection; we just need the institutionId
+  const institutionId = (session?.user as any).institutionId;
   const users = await getUsers(institutionId);
 
   return (
