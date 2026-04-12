@@ -20,6 +20,7 @@ export const authOptions: NextAuthOptions = {
 
         const user = await db.user.findUnique({
           where: { email: credentials.email },
+          include: { institution: true },
         });
 
         if (!user) return null;
@@ -33,6 +34,7 @@ export const authOptions: NextAuthOptions = {
           name: user.name,
           role: user.role,
           institutionId: user.institutionId,
+          institutionName: user.institution?.name,
         };
       },
     }),
@@ -41,16 +43,18 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.role = (user as any).role;
-        token.institutionId = (user as any).institutionId;
+        token.role = user.role;
+        token.institutionId = user.institutionId;
+        token.institutionName = user.institutionName;
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as any).id = token.id;
-        (session.user as any).role = token.role;
-        (session.user as any).institutionId = token.institutionId;
+        session.user.id = token.id;
+        session.user.role = token.role;
+        session.user.institutionId = token.institutionId;
+        session.user.institutionName = token.institutionName;
       }
       return session;
     },

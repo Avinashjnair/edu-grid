@@ -46,20 +46,31 @@ const navByRole: Record<string, NavItem[]> = {
   ],
 };
 
-export default function Sidebar({ initialSession }: { initialSession?: Session | null }) {
+export default function Sidebar({ 
+  initialSession,
+  isOpen,
+  onClose
+}: { 
+  initialSession?: Session | null,
+  isOpen?: boolean,
+  onClose?: () => void
+}) {
   const { data: sessionData, status } = useSession();
   const pathname = usePathname();
   
   // Use server session if available, otherwise fallback to hook
-  const session = initialSession || sessionData;
+  const session = (initialSession || sessionData) as Session | null;
   const isLoading = !session && status === 'loading';
   
-  const role = (session?.user as any)?.role;
+  const role = session?.user?.role;
   const name = session?.user?.name ?? '—';
   const navItems = role ? (navByRole[role] ?? []) : [];
 
   return (
-    <aside className={styles.sidebar}>
+    <aside className={`${styles.sidebar} ${isOpen ? styles.open : ''}`}>
+      {/* Mobile Close Button */}
+      <button type="button" className={styles.mobileClose} onClick={onClose} aria-label="Close sidebar">✕</button>
+
       {/* Logo */}
       <div className={styles.logo}>
         <div className={styles.logoIcon}>

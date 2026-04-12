@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import './globals.css';
 
+// Fixed deployment manifest sync
+
 export const metadata: Metadata = {
   title: {
     default: 'Edu-Grid LMS',

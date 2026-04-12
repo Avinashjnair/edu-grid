@@ -4,9 +4,22 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 interface MarkingClientProps {
-  exam: any;
-  students: any[];
-  initialMarks: any[];
+  exam: {
+    id: string;
+    name: string;
+    maxMarks: number;
+  };
+  students: {
+    id: string;
+    enrollmentNumber: string;
+    user: {
+      name: string;
+    };
+  }[];
+  initialMarks: {
+    studentId: string;
+    marksObtained: number;
+  }[];
 }
 
 export default function MarkingClient({ exam, students, initialMarks }: MarkingClientProps) {

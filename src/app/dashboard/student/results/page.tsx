@@ -133,6 +133,7 @@ export default async function StudentResultsPage() {
             </tbody>
           </table>
         </div>
+        </div>
       </div>
     </div>
   );

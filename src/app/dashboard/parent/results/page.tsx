@@ -153,6 +153,7 @@ export default async function ParentResultsPage(props: { searchParams: Promise<{
             </tbody>
           </table>
         </div>
+        </div>
       </div>
     </div>
   );

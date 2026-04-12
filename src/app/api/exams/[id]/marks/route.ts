@@ -11,15 +11,15 @@ import { db } from '@/lib/db';
 export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session || !['FACULTY', 'ADMIN'].includes((session.user as any).role)) {
+    if (!session || !['FACULTY', 'ADMIN'].includes(session.user.role)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const { id } = await props.params;
     const { marks } = await req.json();
 
-    if (!marks) {
-      return NextResponse.json({ error: 'Marks data required' }, { status: 400 });
+    if (!marks || typeof marks !== 'object') {
+      return NextResponse.json({ error: 'Valid marks data required' }, { status: 400 });
     }
 
     const exam = await db.exam.findUnique({
@@ -30,8 +30,19 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
     if (!exam) return NextResponse.json({ error: 'Exam not found' }, { status: 404 });
 
     // Verify ownership
-    if ((session.user as any).role === 'FACULTY' && exam.class.facultyId !== (session.user as any).id) {
+    if (session.user.role === 'FACULTY' && exam.class.facultyId !== session.user.id) {
       return NextResponse.json({ error: 'Unauthorized class access' }, { status: 403 });
+    }
+
+    // Validate each mark
+    const studentIds = Object.keys(marks);
+    for (const studentId of studentIds) {
+      const score = marks[studentId];
+      if (typeof score !== 'number' || score < 0 || score > exam.maxMarks) {
+        return NextResponse.json({ 
+          error: `Invalid mark ${score} for student ${studentId}. Must be between 0 and ${exam.maxMarks}.` 
+        }, { status: 400 });
+      }
     }
 
     // Bulk upsert marks
@@ -51,7 +62,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ id: stri
 
     return NextResponse.json({ message: 'Marks saved successfully' });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Save marks error:', error);
     return NextResponse.json({ error: 'Failed to save marks' }, { status: 500 });
   }
