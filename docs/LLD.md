@@ -582,11 +582,14 @@ Every endpoint **must** use `includes/response.php` to return a consistent struc
 
 ## 9. UI/UX & Mobile-First Standards
 
+- **Mobile-First & Fast Load Performance:**
+  - **Mobile-Primary Design:** Most users (students, parents, faculty) access the app from mobile phones. All tables must scroll cleanly or stack into mobile cards, and all buttons/inputs must be touch-friendly (`min-height: 44px`).
+  - **Ultra-Fast Load Time:** Keep pages lightweight (zero heavy JS frameworks), enable **GZIP compression & browser caching** in `.htaccess`, minify/defer scripts, and paginate large API lists (`?page=1&limit=25`).
 - **Mobile-First Navigation (`< 1024px`):**
   - Top `MobileNavbar` displaying the **Institution Name** (from `/api/auth/me.php`) and a hamburger button (`type="button"`).
   - Slide-in `Sidebar` overlay with a backdrop that closes on click or route change.
-- **Desktop (`>= 1024px`):** Fixed left sidebar + scrollable main content area.
-- **Styling:** Tailwind CSS utility classes with clean dark/light surface cards and clear status badges.
+- **Desktop & Monitor Experience (`>= 1024px`):** Fixed left sidebar, multi-column dashboard grids, crisp data tables, and spacious layouts tailored for laptops and large monitors.
+- **Modern, Interactive & Polished UI (Not Basic):** Clean `Inter` typography, subtle glassmorphism/elevated cards, smooth CSS transitions, skeleton loaders, toast notifications, and interactive modals. May adapt lightweight Tailwind UI patterns (e.g., from `21st.dev`) into pure HTML/Tailwind/Vanilla JS—without adding heavy JS/React runtime bloat.
 - **Custom Error Pages & Safe Error Handling:**
   - `.htaccess` maps `ErrorDocument 403 /public/errors/403.html`, `404 /public/errors/404.html`, and `500 /public/errors/500.html` with clean UI and a "Back to Dashboard" button.
   - `display_errors = Off` in production PHP: never expose SQL errors or stack traces to users; log them server-side and return clean JSON errors on `/api/*`.
@@ -616,3 +619,13 @@ The entire Edu-Grid LMS (Core LMS + Academic Year Rollover + Bulk CSV + Add-On M
 1. **Database & Auth:** `schema.sql`, PDO connection, Dual Auth (`$_SESSION` + Bearer `api_tokens`), `.htaccess`, and custom error pages.
 2. **All Role Dashboards & APIs:** `GLOBAL_ADMIN`, `ADMIN`, `FACULTY`, `LIBRARIAN`, `ACCOUNTANT`, `TRANSPORT_ADMIN`, `HOSTEL_WARDEN`, `STUDENT`, and `PARENT` — all guarded by `institution_id` and `require_module_access()`.
 3. **Automated E2E & API Test Suite (Required):** After building the application, read **`docs/E2E_TESTING.md`** and generate the complete Playwright test suite in `tests/` covering **every role and flow** (`GLOBAL_ADMIN`, `ADMIN`, `FACULTY`, `LIBRARIAN`, `ACCOUNTANT`, `TRANSPORT_ADMIN`, `HOSTEL_WARDEN`, `STUDENT`, `PARENT`), multi-tenancy isolation, feature-tier gating, and mobile navigation.
+
+---
+
+## 12. Phase 2 Roadmap (Future — DO NOT IMPLEMENT YET)
+
+> **NOTE FOR AI / DEVELOPERS:** Do **NOT** implement Phase 2 features or tables during the initial v1 build.
+
+1. **Leave Requests:** Student/Parent submits a leave note → Faculty/Admin approves and auto-marks `EXCUSED` in attendance. *(Requires 1 new table: `leave_requests`)*
+2. **Printable PDF Report Cards & Fee Receipts:** Clean print-to-PDF views. *(No new tables needed—uses existing `marks` and `fee_invoices`)*
+3. **WhatsApp / Email Alerts:** Automated notifications for low attendance, fee due dates, and birthdays. *(Requires 1 small table: `notification_logs`)*
