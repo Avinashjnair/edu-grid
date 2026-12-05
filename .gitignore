@@ -1,41 +1,27 @@
-# Edu-Grid LMS - Git Ignore
-
-# Dependencies
-node_modules/
-
-# Next.js Build Output
-.next/
-out/
-build/
-
-# Environment Variables & Secrets
+# Environment & Secrets
+config/env.php
 .env
-.env.local
-.env.*.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
 
-# Logs and Debug
+# User Uploads & Runtime Data
+uploads/*
+!uploads/.gitkeep
+
+# Local SQLite Databases (if used in dev)
+*.sqlite
+*.sqlite3
+*.db
+
+# PHP / Composer (if ever added)
+vendor/
+
+# Logs
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-query_perf.log
-debug_queries.log
-scratch/
+error_log
 
-# IDE and OS Files
+# OS & Editor Files
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-*.tsbuildinfo
-
-# Prisma
-/prisma/*.db
-/prisma/*.db-journal
-
-# Vercel
-.vercel
+*.swp
