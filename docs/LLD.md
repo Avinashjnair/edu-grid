@@ -90,7 +90,8 @@ edu-grid/
 │   └── csrf.php               # CSRF token generation & verification
 ├── database/
 │   ├── schema.sql             # Full MySQL/SQLite DDL
-│   └── seed.sql               # Initial GLOBAL_ADMIN & demo institution
+│   ├── seed.sql               # PROD seed: Initial GLOBAL_ADMIN account only
+│   └── seed_stg.sql           # STG/E2E seed: School A (Enterprise) + School B (Starter) + all test roles
 ├── api/
 │   ├── auth/
 │   │   ├── login.php          # POST: verify credentials, set $_SESSION
@@ -614,3 +615,4 @@ Every endpoint **must** use `includes/response.php` to return a consistent struc
 The entire Edu-Grid LMS (Core LMS + Academic Year Rollover + Bulk CSV + Add-On Modules: Fees, Library, Transport, Hostel, Notices) is built in a **single unified phase**:
 1. **Database & Auth:** `schema.sql`, PDO connection, Dual Auth (`$_SESSION` + Bearer `api_tokens`), `.htaccess`, and custom error pages.
 2. **All Role Dashboards & APIs:** `GLOBAL_ADMIN`, `ADMIN`, `FACULTY`, `LIBRARIAN`, `ACCOUNTANT`, `TRANSPORT_ADMIN`, `HOSTEL_WARDEN`, `STUDENT`, and `PARENT` — all guarded by `institution_id` and `require_module_access()`.
+3. **Automated E2E & API Test Suite (Required):** After building the application, read **`docs/E2E_TESTING.md`** and generate the complete Playwright test suite in `tests/` covering **every role and flow** (`GLOBAL_ADMIN`, `ADMIN`, `FACULTY`, `LIBRARIAN`, `ACCOUNTANT`, `TRANSPORT_ADMIN`, `HOSTEL_WARDEN`, `STUDENT`, `PARENT`), multi-tenancy isolation, feature-tier gating, and mobile navigation.
