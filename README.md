@@ -77,4 +77,4 @@ Edu-Grid uses **per-student, per-year pricing** with **no artificial student cap
 
 ## Technical Documentation
 
-For developers and AI assistants implementing the system, see the complete Low-Level Design in **[LLD.md](LLD.md)** (includes folder structure, MySQL `schema.sql`, API specifications, and cPanel deployment steps).
+For developers and AI assistants implementing the system, see the complete Low-Level Design in **[docs/LLD.md](docs/LLD.md)** (includes folder structure, MySQL `schema.sql`, API specifications, and cPanel deployment steps).
