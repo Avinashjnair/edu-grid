@@ -78,3 +78,33 @@ Edu-Grid uses **per-student, per-year pricing** with **no artificial student cap
 ## Technical Documentation
 
 For implementing the system, see the complete Low-Level Design in **[docs/LLD.md](docs/LLD.md)** (includes folder structure, MySQL `schema.sql`, API specifications, and cPanel deployment steps).
+
+## Local Development & Tests
+
+Requirements: PHP 8.2+ (`pdo_sqlite` for local dev, `pdo_mysql` for MySQL), Node 18+ (dev tooling only — nothing from `node_modules` is deployed).
+
+```bash
+npm install                      # Tailwind + Playwright (dev only)
+npx playwright install chromium
+npm run build:css                # compiles public/assets/css/app.css (commit the output; no CDN at runtime)
+
+# Local database (SQLite by default; set EDUGRID_DB_DRIVER=mysql + DB_* in config/env.php for MySQL)
+php database/install.php --fresh --seed=stg   # STG/E2E seed — every account uses TestPass@123
+npm run serve                                 # php -S localhost:8000 router.php (mirrors .htaccess)
+```
+
+Open `http://localhost:8000/login.html` and sign in as e.g. `admin.a@edugrid.test` / `TestPass@123` (see [docs/E2E_TESTING.md](docs/E2E_TESTING.md) for all seed accounts).
+
+### Automated tests (Playwright — API + browser)
+
+```bash
+npm test             # boots php -S on :8000 with a fresh database/e2e.sqlite, runs everything
+npm run test:api     # API specs only        (tests/api)
+npm run test:e2e     # browser specs         (tests/e2e)
+npm run test:report  # open the HTML report
+
+# Against STG (must already be seeded with database/seed_stg.sql — never PROD):
+BASE_URL=https://stg.edugrid.veltrixlabs.in npx playwright test
+```
+
+Set `PHP_BIN` if `php` is not on your `PATH`. Locally the database is rebuilt before each run (`SKIP_DB_RESET=1` keeps it); against a remote `BASE_URL` it is never reset, and the specs are written to be safely re-runnable on a persistent STG database.

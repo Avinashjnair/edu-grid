@@ -5,11 +5,13 @@ config/env.php
 
 # User Uploads & Runtime Data
 uploads/*
+!uploads/.htaccess
 !uploads/.gitkeep
 
 # Local SQLite Databases (if used in dev)
 *.sqlite
 *.sqlite3
+*.sqlite-*
 *.db
 
 # PHP / Composer (if ever added)
@@ -25,3 +27,10 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# Node / Playwright
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+tests/.auth/

@@ -1,0 +1,4 @@
+student_name,email,enrollment_number,parent_email,parent_name,phone,date_of_birth,gender
+Riya Sen,riya.sen.{{RUN}}@edugrid.test,CSV-{{RUN}}-001,amit.sen.{{RUN}}@edugrid.test,Amit Sen,+91 98450 11111,2011-05-14,FEMALE
+Kabir Sen,kabir.sen.{{RUN}}@edugrid.test,CSV-{{RUN}}-002,amit.sen.{{RUN}}@edugrid.test,Amit Sen,+91 98450 11111,2013-09-02,MALE
+Meera Iyer,meera.iyer.{{RUN}}@edugrid.test,CSV-{{RUN}}-003,lakshmi.iyer.{{RUN}}@edugrid.test,Lakshmi Iyer,+91 98450 22222,2012-01-30,FEMALE
